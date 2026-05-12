@@ -1,0 +1,879 @@
+import React, { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+
+function Page({ children }) {
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-white to-indigo-100 p-6 flex items-center justify-center">
+      <div className="w-full max-w-6xl">{children}</div>
+    </div>
+  );
+}
+
+function SectionCard({ children }) {
+  return (
+    <Card className="rounded-3xl shadow-2xl border-0 bg-white/90 backdrop-blur">
+      <CardContent className="p-8 md:p-10">{children}</CardContent>
+    </Card>
+  );
+}
+
+function BackButton({ onClick }) {
+  return (
+    <button
+      onClick={onClick}
+      className="mb-6 text-sm font-medium text-slate-600 hover:text-slate-900"
+    >
+      ← Back
+    </button>
+  );
+}
+
+function ManualForm({ onComplete }) {
+  return (
+    <Page>
+      <SectionCard>
+        <div className="text-center mb-8">
+          <div className="text-6xl mb-4">🚀</div>
+          <h1 className="text-4xl font-bold mb-3">B.Tech Interest Discovery</h1>
+          <p className="text-slate-600 max-w-2xl mx-auto mb-8">
+            Explore Computer Science Engineering and Electronics & Communication Engineering through interactive projects, games, and simulations.
+          </p>
+          <Button size="lg" onClick={onComplete}>
+            Start Exploring
+          </Button>
+        </div>
+      </SectionCard>
+    </Page>
+  );
+}
+
+function BranchSelection({ onSelect, onBack }) {
+  const branches = [
+    {
+      key: "cse",
+      title: "Computer Science Engineering",
+      icon: "💻",
+      desc: "Build software, games, AI, websites, and apps.",
+    },
+    {
+      key: "ece",
+      title: "Electronics and Communication Engineering",
+      icon: "📡",
+      desc: "Work with circuits, sensors, and embedded systems.",
+    },
+  ];
+
+  return (
+    <Page>
+      <SectionCard>
+        <BackButton onClick={onBack} />
+        <h2 className="text-3xl font-bold text-center mb-8">Choose a Branch</h2>
+        <div className="grid md:grid-cols-2 gap-6">
+          {branches.map((branch) => (
+            <button
+              key={branch.key}
+              onClick={() => onSelect(branch.key)}
+              className="p-8 rounded-3xl border border-slate-200 hover:shadow-xl hover:-translate-y-1 transition text-left"
+            >
+              <div className="text-5xl mb-4">{branch.icon}</div>
+              <h3 className="text-2xl font-bold mb-2">{branch.title}</h3>
+              <p className="text-slate-600">{branch.desc}</p>
+            </button>
+          ))}
+        </div>
+      </SectionCard>
+    </Page>
+  );
+}
+
+function ModeSelection({ branch, onSelect, onBack }) {
+  const isCSE = branch === "cse";
+
+  return (
+    <Page>
+      <SectionCard>
+        <BackButton onClick={onBack} />
+        <h2 className="text-3xl font-bold text-center mb-2">
+          {isCSE ? "What is CSE?" : "What is ECE?"}
+        </h2>
+        <p className="text-slate-600 text-center max-w-3xl mx-auto mb-8">
+          {isCSE
+            ? "CSE focuses on building software such as websites, apps, games, and AI systems."
+            : "ECE focuses on electronics, communication systems, sensors, and embedded devices."}
+        </p>
+
+        <div className="grid md:grid-cols-2 gap-6">
+          <button
+            onClick={() => onSelect("virtual")}
+            className="p-8 rounded-3xl border border-slate-200 hover:shadow-xl transition text-left"
+          >
+            <div className="text-5xl mb-4">🎮</div>
+            <h3 className="text-2xl font-bold mb-2">Virtual Mode</h3>
+            <p className="text-slate-600">
+              {isCSE
+                ? "Take an interactive Pokémon personality quiz."
+                : "Build a simple virtual circuit."}
+            </p>
+          </button>
+
+          <button
+            onClick={() => onSelect(isCSE ? "code" : "practical")}
+            className="p-8 rounded-3xl border border-slate-200 hover:shadow-xl transition text-left"
+          >
+            <div className="text-5xl mb-4">🛠️</div>
+            <h3 className="text-2xl font-bold mb-2">
+              {isCSE ? "Code Mode" : "Practical Mode"}
+            </h3>
+            <p className="text-slate-600">
+              {isCSE
+                ? "Build a Python project step by step."
+                : "Learn how to blink an LED."}
+            </p>
+          </button>
+        </div>
+      </SectionCard>
+    </Page>
+  );
+}
+
+function CSEVirtualMode({ onComplete, onBack }) {
+  const [selectedProject, setSelectedProject] = useState(null);
+  const [rpsChoice, setRpsChoice] = useState(null);
+  const [rpsResult, setRpsResult] = useState(null);
+
+  const questions = [
+    {
+      q: "Which quality describes you best?",
+      options: [
+        ["Bold and fearless", "A"],
+        ["Smart and analytical", "B"],
+        ["Calm and dependable", "C"],
+        ["Energetic and spontaneous", "D"],
+      ],
+    },
+    {
+      q: "What motivates you the most?",
+      options: [
+        ["Becoming the strongest", "A"],
+        ["Understanding how things work", "B"],
+        ["Helping others", "C"],
+        ["Having fun and exploring", "D"],
+      ],
+    },
+    {
+      q: "Which role suits you in a team?",
+      options: [
+        ["Captain", "A"],
+        ["Strategist", "B"],
+        ["Protector", "C"],
+        ["Wildcard", "D"],
+      ],
+    },
+  ];
+
+  const results = {
+    A: { name: "Charizard", icon: "🔥" },
+    B: { name: "Alakazam", icon: "🧠" },
+    C: { name: "Blastoise", icon: "🌊" },
+    D: { name: "Pikachu", icon: "⚡" },
+  };
+
+  const [index, setIndex] = useState(0);
+  const [scores, setScores] = useState({ A: 0, B: 0, C: 0, D: 0 });
+  const [quizResult, setQuizResult] = useState(null);
+
+  const answer = (value) => {
+    const next = { ...scores, [value]: scores[value] + 1 };
+    setScores(next);
+
+    if (index === questions.length - 1) {
+      const dominant = Object.entries(next).sort((a, b) => b[1] - a[1])[0][0];
+      setQuizResult(results[dominant]);
+    } else {
+      setIndex(index + 1);
+    }
+  };
+
+  const playRPS = (choice) => {
+    const options = ["rock", "paper", "scissors"];
+    const computer = options[Math.floor(Math.random() * options.length)];
+
+    let result = "It's a tie!";
+
+    if (choice !== computer) {
+      const win =
+        (choice === "rock" && computer === "scissors") ||
+        (choice === "paper" && computer === "rock") ||
+        (choice === "scissors" && computer === "paper");
+
+      result = win ? "You Win!" : "Computer Wins!";
+    }
+
+    setRpsChoice({ user: choice, computer });
+    setRpsResult(result);
+  };
+
+  if (!selectedProject) {
+    return (
+      <Page>
+        <SectionCard>
+          <BackButton onClick={onBack} />
+          <h2 className="text-3xl font-bold text-center mb-8">Choose a Virtual Experience</h2>
+          <div className="grid md:grid-cols-2 gap-6">
+            <button
+              onClick={() => setSelectedProject("pokemon")}
+              className="p-8 rounded-3xl border border-slate-200 hover:shadow-xl transition text-left"
+            >
+              <div className="text-5xl mb-4">⚡</div>
+              <h3 className="text-2xl font-bold mb-2">Pokémon Personality Quiz</h3>
+              <p className="text-slate-600">Discover which Pokémon matches your personality.</p>
+            </button>
+
+            <button
+              onClick={() => setSelectedProject("rps")}
+              className="p-8 rounded-3xl border border-slate-200 hover:shadow-xl transition text-left"
+            >
+              <div className="text-5xl mb-4">✊</div>
+              <h3 className="text-2xl font-bold mb-2">Rock Paper Scissors</h3>
+              <p className="text-slate-600">Play a visually interactive logic game.</p>
+            </button>
+          </div>
+        </SectionCard>
+      </Page>
+    );
+  }
+
+  if (selectedProject === "pokemon") {
+    if (quizResult) {
+      return (
+        <Page>
+          <SectionCard>
+            <div className="text-center">
+              <div className="text-8xl mb-4">{quizResult.icon}</div>
+              <h2 className="text-4xl font-bold mb-3">You are {quizResult.name}!</h2>
+              <p className="text-slate-600 mb-8">
+                This shows how CSE can be used to build interactive applications.
+              </p>
+              <Button onClick={onComplete}>Continue</Button>
+            </div>
+          </SectionCard>
+        </Page>
+      );
+    }
+
+    const q = questions[index];
+
+    return (
+      <Page>
+        <SectionCard>
+          <BackButton onClick={() => setSelectedProject(null)} />
+          <h2 className="text-3xl font-bold mb-6">Pokémon Personality Quiz</h2>
+          <p className="text-lg font-medium mb-6">{q.q}</p>
+          <div className="grid gap-4">
+            {q.options.map(([text, value]) => (
+              <button
+                key={text}
+                onClick={() => answer(value)}
+                className="p-4 rounded-2xl border border-slate-200 text-left hover:bg-slate-50"
+              >
+                {text}
+              </button>
+            ))}
+          </div>
+        </SectionCard>
+      </Page>
+    );
+  }
+
+  if (selectedProject === "rps") {
+    const emoji = {
+      rock: "✊",
+      paper: "✋",
+      scissors: "✌️",
+    };
+
+    return (
+      <Page>
+        <SectionCard>
+          <BackButton onClick={() => setSelectedProject(null)} />
+          <h2 className="text-3xl font-bold text-center mb-4">Rock Paper Scissors</h2>
+          <p className="text-slate-600 text-center mb-8">
+            Choose your move and see the result.
+          </p>
+
+          <div className="flex justify-center gap-4 mb-8">
+            {Object.keys(emoji).map((option) => (
+              <button
+                key={option}
+                onClick={() => playRPS(option)}
+                className="text-6xl p-4 rounded-2xl border border-slate-200 hover:scale-110 transition"
+              >
+                {emoji[option]}
+              </button>
+            ))}
+          </div>
+
+          {rpsChoice && (
+            <div className="text-center space-y-4">
+              <div className="text-6xl">
+                {emoji[rpsChoice.user]} vs {emoji[rpsChoice.computer]}
+              </div>
+              <h3 className="text-2xl font-bold">{rpsResult}</h3>
+              <Button onClick={onComplete}>Continue</Button>
+            </div>
+          )}
+        </SectionCard>
+      </Page>
+    );
+  }
+
+  return null;
+}
+
+function CSECodeMode({ onComplete, onBack }) {
+  const projectData = {
+    quiz: {
+      title: "Quiz Game",
+      icon: "❓",
+      steps: [
+        {
+          title: "Create a score variable",
+          explanation: "We store the user's score in a variable.",
+          hint: "A variable stores information.",
+          code: `score = 0`,
+        },
+        {
+          title: "Ask a question",
+          explanation: "Take input from the user.",
+          hint: "input() reads text from the user.",
+          code: `answer = input("What is 2 + 2? ")`,
+        },
+        {
+          title: "Check the answer",
+          explanation: "Use an if statement to verify the answer.",
+          hint: "if runs code only when a condition is true.",
+          code: `if answer == "4":
+    score += 1
+    print("Correct!")
+else:
+    print("Wrong!")`,
+        },
+        {
+          title: "Display final score",
+          explanation: "Show the total score.",
+          hint: "print() displays output.",
+          code: `print("Final Score:", score)`,
+        },
+      ],
+    },
+    rps: {
+      title: "Rock Paper Scissors",
+      icon: "✊",
+      steps: [
+        {
+          title: "Import random",
+          explanation: "Used to generate the computer's move.",
+          hint: "Modules extend Python.",
+          code: `import random`,
+        },
+        {
+          title: "Create choices",
+          explanation: "These are the valid moves.",
+          hint: "Lists store multiple items.",
+          code: `choices = ["rock", "paper", "scissors"]`,
+        },
+        {
+          title: "Get user input",
+          explanation: "Ask the user for a move.",
+          hint: "lower() converts text to lowercase.",
+          code: `user = input("Choose rock, paper, or scissors: ").lower()`,
+        },
+        {
+          title: "Generate computer choice",
+          explanation: "Pick one option randomly.",
+          hint: "random.choice() selects one list item.",
+          code: `computer = random.choice(choices)`,
+        },
+        {
+          title: "Show computer move",
+          explanation: "Display what the computer chose.",
+          hint: "Use print() to display results.",
+          code: `print("Computer chose:", computer)`,
+        },
+      ],
+    },
+  };
+
+  const [selectedProject, setSelectedProject] = useState(null);
+  const [currentStep, setCurrentStep] = useState(0);
+  const [userCode, setUserCode] = useState("");
+  const [showHint, setShowHint] = useState(false);
+  const [pyodide, setPyodide] = useState(null);
+  const [loadingPython, setLoadingPython] = useState(false);
+  const [output, setOutput] = useState("Click 'Run Python Code' to execute your code.");
+
+  const loadPython = async () => {
+    if (pyodide || loadingPython) return;
+    setLoadingPython(true);
+    try {
+      if (!window.loadPyodide) {
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/pyodide/v0.27.5/full/pyodide.js";
+        document.body.appendChild(script);
+        await new Promise((resolve, reject) => {
+          script.onload = resolve;
+          script.onerror = reject;
+        });
+      }
+      const instance = await window.loadPyodide();
+      setPyodide(instance);
+      setOutput("Python loaded successfully. You can now run your code.");
+    } catch (e) {
+      setOutput("Failed to load Python: " + e.message);
+    } finally {
+      setLoadingPython(false);
+    }
+  };
+
+  const runCode = async () => {
+    if (!pyodide) {
+      await loadPython();
+      return;
+    }
+
+    try {
+      let buffer = "";
+
+      pyodide.setStdout({
+        batched: (text) => {
+          buffer += text + "\n";
+        },
+      });
+
+      pyodide.setStderr({
+        batched: (text) => {
+          buffer += "Error: " + text + "\n";
+        },
+      });
+
+      pyodide.globals.set("input", (promptText = "") => {
+        const response = window.prompt(String(promptText));
+        return response === null ? "" : response;
+      });
+
+      await pyodide.runPythonAsync(userCode);
+      setOutput(buffer.trim() || "Program finished successfully.");
+    } catch (e) {
+      setOutput(`Error:
+${e.message}`);
+    }
+  };
+
+  if (!selectedProject) {
+    return (
+      <Page>
+        <SectionCard>
+          <BackButton onClick={onBack} />
+          <div className="text-center mb-10">
+            <div className="text-6xl mb-4">💻</div>
+            <h2 className="text-4xl font-black mb-3">Choose a Coding Project</h2>
+            <p className="text-slate-600 max-w-2xl mx-auto">
+              Build a real Python project step by step with an interactive code editor and live output console.
+            </p>
+          </div>
+          <div className="grid md:grid-cols-2 gap-6">
+            {Object.entries(projectData).map(([key, project]) => (
+              <button
+                key={key}
+                onClick={() => {
+                  setSelectedProject(key);
+                  setCurrentStep(0);
+                  setUserCode(project.steps[0].code);
+                  setShowHint(false);
+                  setOutput("Click 'Run Python Code' to execute your code.");
+                }}
+                className="group p-8 rounded-3xl bg-white border border-slate-200 shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all text-left"
+              >
+                <div className="text-5xl mb-4">{project.icon}</div>
+                <h3 className="text-2xl font-bold mb-2">{project.title}</h3>
+                <p className="text-slate-600">Learn by writing and testing code yourself.</p>
+              </button>
+            ))}
+          </div>
+        </SectionCard>
+      </Page>
+    );
+  }
+
+  const project = projectData[selectedProject];
+  const step = project.steps[currentStep];
+  const finalCode = project.steps.map((s) => s.code).join(String.fromCharCode(10, 10));
+  const progress = ((currentStep + 1) / project.steps.length) * 100;
+
+  const goPrevious = () => {
+    if (currentStep > 0) {
+      const prev = currentStep - 1;
+      setCurrentStep(prev);
+      setUserCode(project.steps[prev].code);
+      setShowHint(false);
+    } else {
+      setSelectedProject(null);
+    }
+  };
+
+  const goNext = () => {
+    if (currentStep < project.steps.length - 1) {
+      const next = currentStep + 1;
+      setCurrentStep(next);
+      setUserCode(project.steps[next].code);
+      setShowHint(false);
+    }
+  };
+
+  return (
+    <Page>
+      <SectionCard>
+        <BackButton onClick={goPrevious} />
+
+        <div className="mb-8">
+          <div className="flex items-center gap-4 mb-4">
+            <div className="text-5xl">{project.icon}</div>
+            <div>
+              <h2 className="text-4xl font-black">{project.title}</h2>
+              <p className="text-slate-600">
+                Step {currentStep + 1} of {project.steps.length}
+              </p>
+            </div>
+          </div>
+          <div className="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full"
+              style={{ width: progress + "%" }}
+            />
+          </div>
+        </div>
+
+        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-3xl p-6 mb-8">
+          <h3 className="text-2xl font-bold mb-2">{step.title}</h3>
+          <p className="text-slate-700 mb-4">{step.explanation}</p>
+          <button
+            onClick={() => setShowHint(!showHint)}
+            className="text-indigo-600 font-semibold"
+          >
+            {showHint ? "Hide Hint" : "💡 Show Hint"}
+          </button>
+          {showHint && (
+            <div className="mt-3 bg-white rounded-2xl p-4 border border-indigo-100 text-slate-700">
+              {step.hint}
+            </div>
+          )}
+        </div>
+
+        <div className="grid lg:grid-cols-2 gap-6">
+          <div className="bg-slate-950 rounded-3xl overflow-hidden shadow-2xl">
+            <div className="px-4 py-3 bg-slate-900 border-b border-slate-800 text-slate-300 font-semibold">
+              Reference Code
+            </div>
+            <pre className="p-5 text-sm text-green-400 whitespace-pre-wrap min-h-[260px] overflow-auto">
+              {step.code}
+            </pre>
+          </div>
+
+          <div className="bg-slate-950 rounded-3xl overflow-hidden shadow-2xl">
+            <div className="px-4 py-3 bg-slate-900 border-b border-slate-800 text-slate-300 font-semibold">
+              Your Python Workspace
+            </div>
+            <textarea
+              spellCheck={false}
+              value={userCode}
+              onChange={(e) => setUserCode(e.target.value)}
+              className="w-full min-h-[260px] p-5 bg-slate-950 text-green-400 font-mono text-sm resize-none outline-none leading-6"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-3 mt-6">
+          <Button variant="secondary" onClick={loadPython}>
+            {loadingPython
+              ? "Loading Python..."
+              : pyodide
+              ? "✅ Python Ready"
+              : "Load Python"}
+          </Button>
+          <Button onClick={runCode}>▶ Run Python Code</Button>
+        </div>
+
+        <div className="mt-6 bg-black rounded-3xl overflow-hidden shadow-2xl">
+          <div className="px-4 py-3 bg-slate-900 border-b border-slate-800 text-slate-300 font-semibold">
+            Console Output
+          </div>
+          <pre className="p-5 text-sm text-green-400 whitespace-pre-wrap min-h-[140px] overflow-auto leading-6">
+            {output}
+          </pre>
+        </div>
+
+        {currentStep === project.steps.length - 1 && (
+          <div className="mt-6 bg-slate-950 rounded-3xl overflow-hidden shadow-2xl">
+            <div className="px-4 py-3 bg-slate-900 border-b border-slate-800 text-slate-300 font-semibold">
+              Final Complete Code
+            </div>
+            <pre className="p-5 text-sm text-green-400 whitespace-pre-wrap overflow-auto">
+              {finalCode}
+            </pre>
+          </div>
+        )}
+
+        <div className="flex justify-between mt-8">
+          <Button variant="secondary" onClick={goPrevious}>
+            Previous
+          </Button>
+          {currentStep < project.steps.length - 1 ? (
+            <Button onClick={goNext}>Next Step</Button>
+          ) : (
+            <Button onClick={onComplete}>Finish Project</Button>
+          )}
+        </div>
+      </SectionCard>
+    </Page>
+  );
+}
+
+function ECEVirtualMode({ onComplete, onBack }) {
+  const resistorOptions = [220, 330, 470, 1000, 2200];
+  const ledColors = [
+    { name: "Red", emoji: "🔴", voltage: 2.0 },
+    { name: "Green", emoji: "🟢", voltage: 2.2 },
+    { name: "Blue", emoji: "🔵", voltage: 3.0 },
+  ];
+
+  const [battery, setBattery] = useState(9);
+  const [resistor, setResistor] = useState(220);
+  const [led, setLed] = useState(ledColors[0]);
+  const [switchOn, setSwitchOn] = useState(false);
+
+  const current = switchOn ? ((battery - led.voltage) / resistor) * 1000 : 0;
+
+  let status = "Circuit is OFF";
+  let bulb = "⚫";
+  let explanation = "Turn on the switch to see what happens.";
+
+  if (switchOn) {
+    if (current > 30) {
+      status = "Too Much Current";
+      bulb = "💥";
+      explanation = "The resistor is too small, so the LED may burn out.";
+    } else if (current > 10) {
+      status = "Bright Glow";
+      bulb = led.emoji;
+      explanation = "Great choice. The LED glows brightly and safely.";
+    } else if (current > 2) {
+      status = "Dim Glow";
+      bulb = led.emoji;
+      explanation = "The resistor is large, so the LED glows dimly.";
+    } else {
+      status = "Almost Off";
+      bulb = "⚫";
+      explanation = "Very little current flows, so the LED barely lights.";
+    }
+  }
+
+  return (
+    <Page>
+      <SectionCard>
+        <BackButton onClick={onBack} />
+
+        <div className="text-center mb-8">
+          <div className="text-6xl mb-4">🔬</div>
+          <h2 className="text-3xl font-bold mb-3">Interactive Circuit Lab</h2>
+          <p className="text-slate-600 max-w-3xl mx-auto">
+            Experiment with battery voltage, resistor values, and LED colors to
+            see how engineers design safe electronic circuits.
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-6 mb-8">
+          <div>
+            <label className="font-semibold block mb-2">Battery Voltage</label>
+            <select
+              value={battery}
+              onChange={(e) => setBattery(Number(e.target.value))}
+              className="w-full p-3 rounded-xl border"
+            >
+              <option value={5}>5V</option>
+              <option value={9}>9V</option>
+              <option value={12}>12V</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="font-semibold block mb-2">Resistor</label>
+            <select
+              value={resistor}
+              onChange={(e) => setResistor(Number(e.target.value))}
+              className="w-full p-3 rounded-xl border"
+            >
+              {resistorOptions.map((r) => (
+                <option key={r} value={r}>
+                  {r} Ω
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="font-semibold block mb-2">LED Color</label>
+            <select
+              value={led.name}
+              onChange={(e) =>
+                setLed(ledColors.find((item) => item.name === e.target.value))
+              }
+              className="w-full p-3 rounded-xl border"
+            >
+              {ledColors.map((item) => (
+                <option key={item.name} value={item.name}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="bg-slate-50 rounded-3xl p-8 text-center mb-8">
+          <div className="text-6xl mb-4">
+            🔋 {battery}V → [{resistor} Ω] → {switchOn ? bulb : "⚫"}
+          </div>
+
+          <h3 className="text-2xl font-bold mb-2">{status}</h3>
+          <p className="text-slate-600 mb-4">{explanation}</p>
+
+          <div className="grid md:grid-cols-2 gap-4 max-w-2xl mx-auto text-left">
+            <div className="bg-white rounded-2xl p-4 border">
+              <div className="text-sm text-slate-500">Calculated Current</div>
+              <div className="text-2xl font-bold">{current.toFixed(2)} mA</div>
+            </div>
+            <div className="bg-white rounded-2xl p-4 border">
+              <div className="text-sm text-slate-500">Engineering Insight</div>
+              <div className="font-semibold">Higher resistance = lower current</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex justify-center gap-4">
+          <Button
+            variant={switchOn ? "secondary" : "default"}
+            onClick={() => setSwitchOn(!switchOn)}
+          >
+            {switchOn ? "Turn OFF" : "Turn ON"}
+          </Button>
+
+          <Button onClick={onComplete}>Continue</Button>
+        </div>
+      </SectionCard>
+    </Page>
+  );
+}
+
+function ECEPracticalMode({ onComplete, onBack }) {
+  const code = `while True:\n    led.on()\n    sleep(1)\n    led.off()\n    sleep(1)`;
+
+  return (
+    <Page>
+      <SectionCard>
+        <BackButton onClick={onBack} />
+        <h2 className="text-3xl font-bold mb-4">Build: LED Blink</h2>
+        <pre className="bg-slate-900 text-green-400 rounded-2xl p-4 overflow-auto mb-6">
+          {code}
+        </pre>
+        <Button onClick={onComplete}>Continue</Button>
+      </SectionCard>
+    </Page>
+  );
+}
+
+function FinalResult({ branch, onRestart }) {
+  const isCSE = branch === "cse";
+
+  return (
+    <Page>
+      <SectionCard>
+        <div className="text-center">
+          <div className="text-7xl mb-4">🎓</div>
+          <h2 className="text-4xl font-bold mb-4">Your Exploration is Complete!</h2>
+          <p className="text-slate-600 max-w-3xl mx-auto mb-8">
+            {isCSE
+              ? "You explored how CSE is used to create software and interactive applications."
+              : "You explored how ECE is used to build circuits and embedded systems."}
+          </p>
+          <Button onClick={onRestart}>Explore Again</Button>
+        </div>
+      </SectionCard>
+    </Page>
+  );
+}
+
+export default function App() {
+  const [screen, setScreen] = useState("manual");
+  const [branch, setBranch] = useState(null);
+  const [mode, setMode] = useState(null);
+
+  if (screen === "manual") {
+    return <ManualForm onComplete={() => setScreen("branch")} />;
+  }
+
+  if (screen === "branch") {
+    return (
+      <BranchSelection
+        onSelect={(value) => {
+          setBranch(value);
+          setScreen("mode");
+        }}
+        onBack={() => setScreen("manual")}
+      />
+    );
+  }
+
+  if (screen === "mode") {
+    return (
+      <ModeSelection
+        branch={branch}
+        onSelect={(value) => {
+          setMode(value);
+          setScreen("experience");
+        }}
+        onBack={() => setScreen("branch")}
+      />
+    );
+  }
+
+  if (screen === "experience") {
+    if (branch === "cse" && mode === "virtual") {
+      return <CSEVirtualMode onComplete={() => setScreen("final")} onBack={() => setScreen("mode")} />;
+    }
+
+    if (branch === "cse" && mode === "code") {
+      return <CSECodeMode onComplete={() => setScreen("final")} onBack={() => setScreen("mode")} />;
+    }
+
+    if (branch === "ece" && mode === "virtual") {
+      return <ECEVirtualMode onComplete={() => setScreen("final")} onBack={() => setScreen("mode")} />;
+    }
+
+    if (branch === "ece" && mode === "practical") {
+      return <ECEPracticalMode onComplete={() => setScreen("final")} onBack={() => setScreen("mode")} />;
+    }
+  }
+
+  return (
+    <FinalResult
+      branch={branch}
+      onRestart={() => {
+        setScreen("manual");
+        setBranch(null);
+        setMode(null);
+      }}
+    />
+  );
+}
